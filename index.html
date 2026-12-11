@@ -653,7 +653,7 @@ html.print-pdf .reveal .slides > .speaker-notes-pdf[data-layout="separate-page"]
     <li data-t="16.91"><b>4</b><span><span class="who">Employer</span><span class="what">Signs the generated lease</span></span></li>
     <li data-t="28.57"><b>5</b><span><span class="who">Owner</span><span class="what">Countersigns. Season booked.</span></span></li>
   </ol>
-  <button class="playintro demoplay playing in" id="demoPlay" type="button" style="--d:5" aria-label="Pause the demo"><i></i><span>Pause demo</span><kbd>P</kbd></button>
+  <button class="playintro demoplay in" id="demoPlay" type="button" style="--d:5" aria-label="Play the demo"><i></i><span>Play demo</span><kbd>P</kbd></button>
   <div class="foot"><div class="src">Working MVP: Next.js, Postgres (Neon), Vercel; 205 automated tests, including one per acceptance sentence of the five Blueprint user stories. Recorded 08.12.2026.</div><div class="no">04 / 11</div></div>
   <aside class="notes"><p>[Silent slide. The narrated video starts by itself and runs 34 seconds, with its own voice and quiet music. Stay silent, camera on. Do not advance before the voice says Season booked, at about 0:32.]</p><p>[No sound after 3 seconds: click once in the main deck window, the shared one, not the speaker view. The demo restarts with sound and stays on this slide. Do not use the clicker for this: if the speaker view has focus, it jumps to slide 05 without the demo. The plate Click or press a key for sound shows only in the main window. If it still stays silent, let it run and say each line as its step lights up.] The live product, recorded this week. A hotel needs five beds in Flims and Laax for the winter. [step 2] It sees only flats that are free all season, and requests one. [step 3] The owner sees which company is asking, and accepts. [step 4] The lease is generated, with the deposit capped by law. The hotel signs. [step 5] The owner countersigns. Season booked.</p><p>[When the video stops, live:] That's the live product, with all three rules inside. [advance]</p></aside>
 </section>
@@ -1534,7 +1534,9 @@ html.print-pdf .reveal .slides > .speaker-notes-pdf[data-layout="separate-page"]
     if (v && !isStatic) {
       const t0 = +(v.dataset.start || 0), slot = +(v.dataset.slot || 0);
       const go = () => { v.currentTime = t0; v.playbackRate = slot && v.duration ? Math.max(1, (v.duration - t0) / slot) : 1; v.muted = q.has("receiver"); v.play().then(() => soundPlate(false)).catch(() => { if (!Reveal.getCurrentSlide().contains(v)) return; v.muted = true; v.play().catch(() => {}); if (!q.has("receiver")) armSound(v, t0); }); };
-      v.readyState >= 1 ? go() : v.addEventListener("loadedmetadata", go, { once: true });
+      /* the demo on slide 04 waits at its start until P or the plate starts it */
+      const ready = v.id === "demo" ? () => { v.pause(); v.currentTime = t0; v.playbackRate = slot && v.duration ? Math.max(1, (v.duration - t0) / slot) : 1; } : go;
+      v.readyState >= 1 ? ready() : v.addEventListener("loadedmetadata", ready, { once: true });
     }
   }
   /* demo sound: browsers allow sound only after a click or key press on the page. If the deck was opened or reloaded
@@ -1653,7 +1655,7 @@ html.print-pdf .reveal .slides > .speaker-notes-pdf[data-layout="separate-page"]
   }, true);
   Reveal.on("slidechanged", () => { if (introOn() && Reveal.getIndices().h !== 0) endIntro(); });
 
-  /* demo on slide 04: P (or the button) pauses and resumes it, so it never runs on into Q&A.
+  /* demo on slide 04: never starts by itself; P (or the button) starts, pauses and resumes it.
      While the sound plate shows, the first click or key press still only turns the sound on. */
   const demo = document.getElementById("demo"), dpb = document.getElementById("demoPlay"), plate = document.getElementById("unmute");
   const onDemo = () => demo && Reveal.getCurrentSlide() && Reveal.getCurrentSlide().contains(demo);
