@@ -494,6 +494,9 @@ body:has(.intro.on) .trail { visibility: hidden; }
 .unmute:hover { background: rgba(30, 58, 48, .92); }
 .unmute svg { width: 30px; height: 30px; fill: var(--signpost); }
 .print-pdf .unmute, .static .unmute { display: none !important; }
+/* demo play/pause on slide 04: same plate and P key as the intro film on the cover */
+.playintro.demoplay { left: 1340px; right: auto; bottom: 110px; z-index: 5; }
+.demoplay.playing i { width: 16px; height: 18px; border: 0; border-left: 5px solid var(--signpost); border-right: 5px solid var(--signpost); box-sizing: border-box; }
 /* speaker-notes PDF (?print-pdf&notes): one readable notes page after each slide */
 html.print-pdf .reveal .slides > .speaker-notes-pdf[data-layout="separate-page"] { box-sizing: border-box; width: 1920px; height: 1080px; overflow: hidden; margin: 0; padding: 92px 150px 80px;
   background: var(--paper); color: var(--ink); border: 0; font: 400 31px/1.5 var(--sign); text-align: left; break-after: page; page-break-after: always; }
@@ -650,6 +653,7 @@ html.print-pdf .reveal .slides > .speaker-notes-pdf[data-layout="separate-page"]
     <li data-t="16.91"><b>4</b><span><span class="who">Employer</span><span class="what">Signs the generated lease</span></span></li>
     <li data-t="28.57"><b>5</b><span><span class="who">Owner</span><span class="what">Countersigns. Season booked.</span></span></li>
   </ol>
+  <button class="playintro demoplay playing in" id="demoPlay" type="button" style="--d:5" aria-label="Pause the demo"><i></i><span>Pause demo</span><kbd>P</kbd></button>
   <div class="foot"><div class="src">Working MVP: Next.js, Postgres (Neon), Vercel; 205 automated tests, including one per acceptance sentence of the five Blueprint user stories. Recorded 08.12.2026.</div><div class="no">04 / 11</div></div>
   <aside class="notes"><p>[Silent slide. The narrated video starts by itself and runs 34 seconds, with its own voice and quiet music. Stay silent, camera on. Do not advance before the voice says Season booked, at about 0:32.]</p><p>[No sound after 3 seconds: click once in the main deck window, the shared one, not the speaker view. The demo restarts with sound and stays on this slide. Do not use the clicker for this: if the speaker view has focus, it jumps to slide 05 without the demo. The plate Click or press a key for sound shows only in the main window. If it still stays silent, let it run and say each line as its step lights up.] The live product, recorded this week. A hotel needs five beds in Flims and Laax for the winter. [step 2] It sees only flats that are free all season, and requests one. [step 3] The owner sees which company is asking, and accepts. [step 4] The lease is generated, with the deposit capped by law. The hotel signs. [step 5] The owner countersigns. Season booked.</p><p>[When the video stops, live:] That's the live product, with all three rules inside. [advance]</p></aside>
 </section>
@@ -1537,7 +1541,7 @@ html.print-pdf .reveal .slides > .speaker-notes-pdf[data-layout="separate-page"]
      on slide 04, the demo starts muted with a plate; the first click or key press turns the sound on and restarts it. */
   let soundOff = null;
   function soundPlate(on) { const b = document.getElementById("unmute"); if (b) b.classList.toggle("on", on); if (!on && soundOff) { soundOff(); soundOff = null; } }
-  const NAVKEYS = new Set(["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Enter", "n", "N", "p", "h", "l", "j", "k"]);
+  const NAVKEYS = new Set(["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Enter", "n", "N", "p", "P", "h", "l", "j", "k"]);
   function armSound(v, t0) {
     soundPlate(true); if (soundOff) return;
     const fix = (e) => {
@@ -1648,6 +1652,38 @@ html.print-pdf .reveal .slides > .speaker-notes-pdf[data-layout="separate-page"]
     }
   }, true);
   Reveal.on("slidechanged", () => { if (introOn() && Reveal.getIndices().h !== 0) endIntro(); });
+
+  /* demo on slide 04: P (or the button) pauses and resumes it, so it never runs on into Q&A.
+     While the sound plate shows, the first click or key press still only turns the sound on. */
+  const demo = document.getElementById("demo"), dpb = document.getElementById("demoPlay"), plate = document.getElementById("unmute");
+  const onDemo = () => demo && Reveal.getCurrentSlide() && Reveal.getCurrentSlide().contains(demo);
+  const plateOn = () => plate && plate.classList.contains("on");
+  function demoLabel() {
+    if (!dpb || !demo) return;
+    const on = !demo.paused && !demo.ended;
+    dpb.classList.toggle("playing", on);
+    dpb.querySelector("span").textContent = on ? "Pause demo" : "Play demo";
+    dpb.setAttribute("aria-label", on ? "Pause the demo" : "Play the demo");
+  }
+  function toggleDemo() {
+    if (!onDemo() || isStatic) return;
+    if (demo.paused || demo.ended) {
+      if (demo.ended) demo.currentTime = +(demo.dataset.start || 0);
+      demo.muted = q.has("receiver");
+      demo.play().then(() => soundPlate(false)).catch(() => { demo.muted = true; demo.play().catch(() => {}); });
+    } else demo.pause();
+  }
+  if (demo) ["play", "playing", "pause", "ended"].forEach((t) => demo.addEventListener(t, demoLabel));
+  let plateAtPress = false;
+  addEventListener("pointerdown", () => { plateAtPress = plateOn(); }, true);
+  if (dpb) dpb.addEventListener("click", (e) => { e.stopPropagation(); if (!plateAtPress) toggleDemo(); plateAtPress = false; });
+  addEventListener("keydown", (e) => {
+    if ((e.key !== "p" && e.key !== "P") || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+    if (!onDemo() || plateOn()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!e.repeat) toggleDemo();
+  }, true);
 
   /* speaker-notes PDF: label each notes page with its slide, set stage directions apart */
   function notePages() {
