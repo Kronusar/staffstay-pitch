@@ -585,10 +585,23 @@ Please report this to https://github.com/markedjs/marked.`,e){let e=`<p>An error
 				 */
 				function setupKeyboard() {
 
+					// StaffStay: arrow and paging keys move the main deck directly, so fast presses never bounce
+					// between the two windows, and a held key moves one step. P is the deck's play key (intro film, demo).
+					var navKeys = { 39: 'right', 76: 'right', 37: 'left', 72: 'left', 40: 'down', 74: 'down', 38: 'up', 75: 'up', 78: 'next', 34: 'next', 33: 'prev', 36: 'slide' };
 					document.addEventListener( 'keydown', function( event ) {
 						if( event.keyCode === 116 || ( event.metaKey && event.keyCode === 82 ) ) {
 							event.preventDefault();
 							return false;
+						}
+						if( !event.ctrlKey && !event.metaKey && !event.altKey ) {
+							var method = event.keyCode === 32 ? ( event.shiftKey ? 'prev' : 'next' ) : navKeys[ event.keyCode ];
+							if( method || event.keyCode === 80 ) {
+								event.preventDefault();
+								if( event.repeat ) return false;
+								if( event.keyCode === 80 ) window.opener.postMessage( JSON.stringify({ namespace: 'staffstay', type: 'play' }), '*' );
+								else callRevealApi( method, method === 'slide' ? [ 0 ] : [], function() {} );
+								return false;
+							}
 						}
 						currentSlide.contentWindow.postMessage( JSON.stringify({ method: 'triggerKey', args: [ event.keyCode ] }), '*' );
 					} );
