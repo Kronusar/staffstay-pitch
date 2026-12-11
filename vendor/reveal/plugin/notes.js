@@ -237,6 +237,14 @@ Please report this to https://github.com/markedjs/marked.`,e){let e=`<p>An error
 					font-size: 1.2em;
 				}
 
+				/* StaffStay: spoken text in italics, stage directions upright, smaller, in brackets; Q&A backup plain */
+				.speaker-controls-notes .value p { font-style: italic; margin: 0 0 .6em; }
+				.speaker-controls-notes .value .dir { font-style: normal; font-size: .74em; color: #777; }
+				.speaker-controls-notes .value p.qa-h { font-style: normal; font-size: .68em; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #777; margin: 1.2em 0 .4em; padding-top: .6em; border-top: 1px solid #ddd; }
+				.speaker-controls-notes .value p.qa-h .dir { font-size: 1em; color: inherit; }
+				.speaker-controls-notes .value ul.qa { font-size: .8em; margin: 0; padding-left: 1.2em; }
+				.speaker-controls-notes .value ul.qa li { margin: 0 0 .35em; }
+
 			/* Layout selector\xA0*/
 			#speaker-layout {
 				position: absolute;
@@ -556,6 +564,9 @@ Please report this to https://github.com/markedjs/marked.`,e){let e=`<p>An error
 						}
 						else {
 							notesValue.innerHTML = data.notes;
+							notesValue.querySelectorAll( 'p' ).forEach( function( p ) {
+								if( !p.querySelector( '.dir' ) ) p.innerHTML = p.innerHTML.replace( /\\[([^\\]]*)\\]/g, '<span class="dir">[$1]</span>' );
+							} );
 						}
 					}
 					else {
