@@ -496,6 +496,22 @@ body:has(.intro.on) .trail { visibility: hidden; }
 .print-pdf .unmute, .static .unmute { display: none !important; }
 /* demo play/pause on slide 04: same plate and P key as the intro film on the cover */
 .playintro.demoplay { left: 1340px; right: auto; bottom: 110px; z-index: 5; }
+/* contents tab (C): on every slide, click a line to jump; hidden in print, ?static and the speaker-view previews */
+.tocbtn { position: fixed; top: 12px; right: 12px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid rgba(20,33,28,.25); border-radius: 15px; background: rgba(244,246,242,.85); color: #14211C; font: 600 12px/1 var(--sign); letter-spacing: .02em; cursor: pointer; opacity: .5; transition: opacity .2s; }
+.tocbtn:hover, .tocbtn:focus-visible, .tocbtn[aria-expanded="true"] { opacity: 1; }
+.tocbtn i { position: relative; width: 12px; height: 10px; border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; box-sizing: border-box; }
+.tocbtn i::after { content: ""; position: absolute; left: 0; right: 0; top: 2px; border-top: 2px solid currentColor; }
+.tocbtn kbd { font: 500 10px/1 "Geist Mono", monospace; padding: 2px 4px; border: 1px solid rgba(20,33,28,.3); border-radius: 3px; }
+html:has(.intro.on) .tocbtn { display: none; }
+.tocpan { position: fixed; top: 50px; right: 12px; z-index: 60; display: none; grid-template-columns: repeat(3, 290px); gap: 6px 20px; max-width: calc(100vw - 24px); max-height: calc(100vh - 64px); overflow: auto; box-sizing: border-box; padding: 16px 18px; background: #F4F6F2; color: #14211C; border: 1px solid rgba(20,33,28,.18); border-radius: 10px; box-shadow: 0 18px 50px rgba(11,21,17,.35); font: 400 13px/1.3 var(--sign); text-align: left; }
+.tocpan.on { display: grid; }
+.tocpan .th { margin: 0 0 6px; min-height: 11px; font: 700 11px/1 var(--sign); letter-spacing: .08em; text-transform: uppercase; color: #4A5A53; }
+.tocpan ol { list-style: none; margin: 0; padding: 0; }
+.tocpan button { display: grid; grid-template-columns: 40px 1fr; align-items: baseline; width: 100%; padding: 5px 6px; border: 0; border-radius: 4px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tocpan button:hover { background: #DCE5DF; } .tocpan button.cur { background: #F4C400; }
+.tocpan button span { font: 500 11px/1 "Geist Mono", monospace; color: #4A5A53; }
+.tocpan button b { font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toc li.jump { cursor: pointer; position: relative; z-index: 2; } .toc li.jump:hover { background: rgba(244,196,0,.2); }
 .demoplay.playing i { width: 16px; height: 18px; border: 0; border-left: 5px solid var(--signpost); border-right: 5px solid var(--signpost); box-sizing: border-box; }
 /* speaker-notes PDF (?print-pdf&notes): one readable notes page after each slide */
 html.print-pdf .reveal .slides > .speaker-notes-pdf[data-layout="separate-page"] { box-sizing: border-box; width: 1920px; height: 1080px; overflow: hidden; margin: 0; padding: 92px 150px 80px;
@@ -912,7 +928,7 @@ ul.qa li { break-inside: avoid; margin: 0 0 .45em; }
     </div>
   </div>
   <div class="foot"><div class="src">Own model, appendix. For scale: the median Swiss seed round in 2025 was CHF 1.6m (Kyora &amp; Heimann, 2026, p. 20); this is a smaller pre-seed for a company before its pilot. Pass tests are founder targets (E).</div><div class="no">11 / 11</div></div>
-  <aside class="notes"><p>Step by step is also how I handle your risk: each step has a pass test. I'm raising 350,000 francs pre-seed. The pilot passes if a typical request becomes a signed lease within fourteen days. Then three resorts, and at least 60 percent of pilot owners must stay on. Then the seed round in 2029, with about 96,000 francs left as a buffer.</p><p>I built the live product alone, with AI coding tools.</p><p>[Only if PR 18 is live and tested: Scan the top code on the right and try it.]</p><p>[pause] Back to that one word. The owners I need don't refuse staff. They refuse risk. StaffStay moves that risk to the company. So the flat gets a tenant, and the staff get a bed, season after season. You'll split a million across at least three teams. Make StaffStay one of them. Thank you.</p><p>[Leave this slide up through the Q&amp;A. Paste kronusar.github.io/staffstay-pitch into the meeting chat; add staffstay.vercel.app only if PR 18 is live and tested.]</p><p class="qa-h">[Q&amp;A backup, not spoken · A10, A19]</p><ul class="qa"><li>Year 1 EBITDA = revenue 24,750 − variable 4,750 (25 × 190) − acquisition 26,500 (25 × 1,060) − fixed 139,250 (75% of 175,000 + 8,000 lease review) = −145,750.</li><li>Year 2 = 106,425 − 7,910 (113 × 70) − 31,600 (80 new × 395) − 175,000 = −108,085. Cumulative at the seed milestone: −253,835.</li><li>Buffer = 350,000 − 253,835 = CHF 96,165, 27% of the round. Year 3 = 323,235 − 24,290 − 86,900 (220 × 395) − 236,250 (135% fixed) = −24,205; cumulative −278,040, still inside the round.</li><li>Stress to the seed milestone: no summer leases −267,635; plus each new resort's first 25 flats at CAC 560 and ops 190: −281,885. Both stay inside CHF 350k. End of year 3 without summer: −345,200, so the seed comes after year 2.</li><li>Break-even = 175,000 fixed ÷ CHF 606 net per lease ≈ 289 leases a year, about 12 resorts at pilot density. At year-3 fixed cost: 236,250 ÷ 606 ≈ 390, so 347 leases leave EBITDA just below zero (A10).</li><li>Use of funds: CHF 695,500 over three years = fixed 550,500 + acquisition 145,000, funded by fees plus the round: founder 32%, ops and sales hire 29%, acquisition 21%, legal, insurance and accounting 9%, marketing and tech 9% (A19).</li><li>Pass tests (E): pilot median 14 days or less from request to signed lease; at least 60% of pilot owners stay (plan 70%). For scale: the median Swiss seed round in 2025 was CHF 1.6m (Kyora &amp; Heimann, 2026, p. 20).</li></ul></aside>
+  <aside class="notes"><p>Step by step is also how I handle your risk: each step has a pass test. I'm raising 350,000 francs pre-seed. The pilot passes if a typical request becomes a signed lease within fourteen days. Then three resorts, and at least 60 percent of pilot owners must stay on. Then the seed round in 2029, with about 96,000 francs left as a buffer.</p><p>I built the live product alone, with AI coding tools.</p><p>[Only if PR 18 is live and tested: Scan the top code on the right and try it.]</p><p>[pause] Back to that one word. The owners I need don't refuse staff. They refuse risk. StaffStay moves that risk to the company. So the flat gets a tenant, and the staff get a bed, season after season. You'll split a million across all the teams. Make StaffStay one of them. Thank you!</p><p>[Leave this slide up through the Q&amp;A. Paste kronusar.github.io/staffstay-pitch into the meeting chat; add staffstay.vercel.app only if PR 18 is live and tested.]</p><p class="qa-h">[Q&amp;A backup, not spoken · A10, A19]</p><ul class="qa"><li>Year 1 EBITDA = revenue 24,750 − variable 4,750 (25 × 190) − acquisition 26,500 (25 × 1,060) − fixed 139,250 (75% of 175,000 + 8,000 lease review) = −145,750.</li><li>Year 2 = 106,425 − 7,910 (113 × 70) − 31,600 (80 new × 395) − 175,000 = −108,085. Cumulative at the seed milestone: −253,835.</li><li>Buffer = 350,000 − 253,835 = CHF 96,165, 27% of the round. Year 3 = 323,235 − 24,290 − 86,900 (220 × 395) − 236,250 (135% fixed) = −24,205; cumulative −278,040, still inside the round.</li><li>Stress to the seed milestone: no summer leases −267,635; plus each new resort's first 25 flats at CAC 560 and ops 190: −281,885. Both stay inside CHF 350k. End of year 3 without summer: −345,200, so the seed comes after year 2.</li><li>Break-even = 175,000 fixed ÷ CHF 606 net per lease ≈ 289 leases a year, about 12 resorts at pilot density. At year-3 fixed cost: 236,250 ÷ 606 ≈ 390, so 347 leases leave EBITDA just below zero (A10).</li><li>Use of funds: CHF 695,500 over three years = fixed 550,500 + acquisition 145,000, funded by fees plus the round: founder 32%, ops and sales hire 29%, acquisition 21%, legal, insurance and accounting 9%, marketing and tech 9% (A19).</li><li>Pass tests (E): pilot median 14 days or less from request to signed lease; at least 60% of pilot owners stay (plan 70%). For scale: the median Swiss seed round in 2025 was CHF 1.6m (Kyora &amp; Heimann, 2026, p. 20).</li></ul></aside>
 </section>
 
 <section class="s paper ax" data-state="appendix" id="a01">
@@ -923,7 +939,7 @@ ul.qa li { break-inside: avoid; margin: 0 0 .45em; }
   </div>
   <div style="position:absolute;left:120px;right:120px;top:250px;bottom:110px"><div class="cols2"><ul class="toc"><li><span>A02</span>How this deck answers the seven VC screening criteria</li><li><span>A03</span>Narrative: Sequoia's ten sections, told as a sequence</li><li><span>A04</span>Platform logic: owners are the subsidy side, employers the money side</li><li><span>A05</span>Cold start: six tactics win the hard side first</li><li><span>A06</span>Why 10% now, 5% on renewal, and why deals stay on the platform</li><li><span>A07</span>Unit economics per lease, pilot and scale</li><li><span>A08</span>How lifetime value is calculated</li><li><span>A09</span>LTV/CAC at scale stays at or above 3.3× in every one-at-a-time stress</li><li><span>A10</span>Three-year plan: one resort, three, then eight</li><li><span>A11</span>Market sizing method and the Alpine expansion case</li><li><span>A12</span>Alternatives and why they leave the gap open</li><li><span>A13</span>Second Homes Act and tenancy law, as rules in the product</li></ul><ul class="toc"><li><span>A14</span>Asset-light: StaffStay owns no flats, so bits scale and atoms stay with the owners</li><li><span>A15</span>Product: seven tables and one lease life cycle</li><li><span>A16</span>From Blueprint to working MVP: what changed and why</li><li><span>A17</span>Feedback from the lecturer and the App Swap, and what I did with it</li><li><span>A18</span>Risks, and how the plan reduces each one</li><li><span>A19</span>Use of funds over three years, and the roadmap after the pilot</li><li><span>A20</span>Defensibility, distribution and the role of AI</li><li><span>A21</span>Team, hiring plan and data protection</li><li><span>A22</span>Research base: the problem and the owners</li><li><span>A23</span>Research base: the platform and the money</li><li><span>A24</span>References (APA 7): 84 sources on four slides, A24 to A27</li><li><span>A28</span>Photo credits, tools and AI-use statement</li></ul></div></div>
   <div class="foot"><div class="src">Appendix to the StaffStay investor pitch, EDIG Virtual VC Pitch, 11.12.2026. Tags used: S = sourced, B = Platform Blueprint or MVP rule, E = founder estimate.</div><div class="no">A01</div></div>
-  <aside class="notes"><p>[Q&amp;A map. Press O for the overview and click a slide; Esc closes it. Tags: S sourced, B Blueprint or MVP rule, E founder estimate.]</p><p>Everything behind the main slides is here: the model, the law, the risks and the sources.</p></aside>
+  <aside class="notes"><p>[Q&amp;A map. Click a line to open that slide, or press C (or the Contents tab, top right) on any slide; O opens the overview, Esc closes it. Tags: S sourced, B Blueprint or MVP rule, E founder estimate.]</p><p>Everything behind the main slides is here: the model, the law, the risks and the sources.</p></aside>
   
 </section>
 
@@ -1720,6 +1736,46 @@ ul.qa li { break-inside: avoid; margin: 0 0 .45em; }
       n.prepend(head);
       for (let f = 31; f > 17 && n.scrollHeight > n.clientHeight + 1; f -= 1) n.style.fontSize = f + "px";
     });
+  }
+
+  /* ---------- contents: A01's list and a Contents tab (C) on every slide jump to any slide ---------- */
+  const secs = [...document.querySelectorAll(".reveal .slides > section")];
+  const labelOf = (s) => { const no = s.querySelector(".foot .no"); return no ? no.textContent.split("/")[0].replace(/\s+/g, " ").trim() : ""; };
+  const axAt = {}; secs.forEach((s, i) => { const l = labelOf(s); if (/^A\d+$/.test(l) && !(l in axAt)) axAt[l] = i; });
+  const axTitle = {};
+  document.querySelectorAll(".toc li").forEach((li) => {
+    const a = li.querySelector("span"), k = a && a.textContent.trim(), i = axAt[k];
+    if (k) axTitle[k] = li.textContent.slice(li.textContent.indexOf(k) + k.length).trim();
+    if (i == null) return;
+    li.classList.add("jump"); li.title = "Open " + k;
+    li.addEventListener("click", () => Reveal.slide(i, 0));
+  });
+  if (!isStatic && !q.has("receiver")) {
+    const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const titleOf = (s) => { const h = s.querySelector("h1, h2"), t = document.createElement("div"); t.innerHTML = h ? h.innerHTML.replace(/<br\s*\/?>/g, " ") : ""; return t.textContent.replace(/\s+/g, " ").trim(); };
+    const rows = secs.map((s, i) => { const l = labelOf(s); return [i, l || (i === 0 ? "00" : ""), axTitle[l] || titleOf(s) || (i === 0 ? "Cover" : "")]; });
+    const col = (head, list) => '<div><p class="th">' + head + '</p><ol>' + list.map(([i, l, t]) => '<li><button type="button" data-h="' + i + '"><span>' + esc(l) + '</span><b>' + esc(t) + '</b></button></li>').join("") + '</ol></div>';
+    const M = window.MAIN_SLIDES || 13;
+    const btn = document.createElement("button"); btn.className = "tocbtn"; btn.type = "button"; btn.setAttribute("aria-expanded", "false");
+    btn.innerHTML = '<i></i><span>Contents</span><kbd>C</kbd>';
+    const pan = document.createElement("nav"); pan.className = "tocpan"; pan.setAttribute("aria-label", "Contents");
+    pan.innerHTML = col("Pitch", rows.slice(0, M)) + col("Appendix and Q&amp;A", rows.slice(M, M + 14)) + col("", rows.slice(M + 14));
+    pan.querySelectorAll("button").forEach((b) => { b.title = b.firstChild.textContent + " " + b.lastChild.textContent; });
+    const isOpen = () => pan.classList.contains("on");
+    const open = (on) => {
+      pan.classList.toggle("on", on); btn.setAttribute("aria-expanded", String(on));
+      if (on) pan.querySelectorAll("button").forEach((b) => b.classList.toggle("cur", +b.dataset.h === Reveal.getIndices().h));
+      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    };
+    btn.addEventListener("click", () => open(!isOpen()));
+    pan.addEventListener("click", (e) => { const b = e.target.closest("button[data-h]"); if (!b) return; open(false); Reveal.slide(+b.dataset.h, 0); });
+    addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.target.closest && e.target.closest("input, textarea, [contenteditable]"))) return;
+      if (e.key === "c" || e.key === "C") { e.preventDefault(); e.stopImmediatePropagation(); open(!isOpen()); }
+      else if (e.key === "Escape" && isOpen()) { e.preventDefault(); e.stopImmediatePropagation(); open(false); }
+    }, true);
+    addEventListener("pointerdown", (e) => { if (isOpen() && !pan.contains(e.target) && !btn.contains(e.target)) open(false); }, true);
+    document.body.append(btn, pan);
   }
 
   /* static / PDF: every slide in its final state */
