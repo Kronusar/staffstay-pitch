@@ -497,7 +497,7 @@ Please report this to https://github.com/markedjs/marked.`,e){let e=`<p>An error
 							window.opener.postMessage( JSON.stringify({ namespace: 'reveal-notes', type: 'connected'} ), '*' );
 						}
 						else if( supportedEvents.includes( data.eventName ) && currentState !== JSON.stringify( data.state ) ) {
-							dispatchStateToMainWindow( data.state );
+							if( Date.now() - ( window.__directNav || 0 ) > 1500 ) dispatchStateToMainWindow( data.state );
 						}
 					}
 
@@ -610,7 +610,7 @@ Please report this to https://github.com/markedjs/marked.`,e){let e=`<p>An error
 								event.preventDefault();
 								if( event.repeat ) return false;
 								if( event.keyCode === 80 ) window.opener.postMessage( JSON.stringify({ namespace: 'staffstay', type: 'play' }), '*' );
-								else callRevealApi( method, method === 'slide' ? [ 0 ] : [], function() {} );
+								else { window.__directNav = Date.now(); callRevealApi( method, method === 'slide' ? [ 0 ] : [], function() {} ); }
 								return false;
 							}
 						}

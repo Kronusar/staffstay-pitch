@@ -1538,6 +1538,7 @@ ul.qa li { break-inside: avoid; margin: 0 0 .45em; }
     transition: reduce ? "none" : "fade", transitionSpeed: "default", backgroundTransition: "fade",
     autoAnimateDuration: 0.95, autoAnimateEasing: "cubic-bezier(.22,1,.36,1)",
     pdfSeparateFragments: false, pdfMaxPagesPerSlide: 1, showNotes: q.has("notes") ? (isPrint ? "separate-page" : true) : false,
+    keyboard: { 80: null }, /* P is the deck's media key (film, demo); reveal would map it to "previous slide" */
     plugins: [window.RevealNotes].filter(Boolean),
   }).then(() => {
     prepTopo();
@@ -1604,7 +1605,7 @@ ul.qa li { break-inside: avoid; margin: 0 0 .45em; }
       soundPlate(false);
       if (!Reveal.getCurrentSlide().contains(v)) return;
       if (e.type === "keydown" && NAVKEYS.has(e.key)) { e.preventDefault(); e.stopImmediatePropagation(); }
-      v.muted = false; v.currentTime = t0; v.play().catch(() => { if (!Reveal.getCurrentSlide().contains(v)) return; v.muted = true; v.play().catch(() => {}); armSound(v, t0); });
+      v.muted = false; v.currentTime = t0; v.play().catch((err) => { if ((err && err.name === "AbortError") || !Reveal.getCurrentSlide().contains(v)) return; v.muted = true; v.play().catch(() => {}); armSound(v, t0); });
     };
     const opt = { capture: true };
     ["pointerdown", "keydown", "touchend", "click"].forEach((t) => addEventListener(t, fix, opt));
@@ -1684,11 +1685,27 @@ ul.qa li { break-inside: avoid; margin: 0 0 .45em; }
     if (Reveal.getIndices().h !== 0) Reveal.slide(0);
     intro.classList.add("on"); intro.setAttribute("aria-hidden", "false");
     iv.currentTime = 0; iv.muted = false; iv.volume = 1;
-    iv.play().catch(() => { iv.muted = true; iv.play().catch(() => {}); });
+    iv.play().catch((err) => { if ((err && err.name === "AbortError") || !introOn()) return; iv.muted = true; iv.play().catch(() => {}); armIntroSound(); });
+  }
+  /* the film had to start muted (P came from the speaker view after a reload): the first click in this window restarts it with sound */
+  let introSoundOff = null;
+  function armIntroSound() {
+    if (q.has("receiver") || introSoundOff) return;
+    const fix = (e) => {
+      if (navigator.userActivation && !navigator.userActivation.isActive) return;
+      introSoundOff();
+      if (!introOn()) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      iv.muted = false; iv.currentTime = 0; iv.play().catch((err) => { if ((err && err.name === "AbortError") || !introOn()) return; iv.muted = true; iv.play().catch(() => {}); });
+    };
+    const opt = { capture: true }, types = ["pointerdown", "touchend", "click"];
+    types.forEach((t) => addEventListener(t, fix, opt));
+    introSoundOff = () => { types.forEach((t) => removeEventListener(t, fix, opt)); introSoundOff = null; };
   }
   function endIntro() {
     if (!introOn()) return;
     intro.classList.remove("on"); intro.setAttribute("aria-hidden", "true"); iv.pause();
+    if (introSoundOff) introSoundOff();
     const hero = document.querySelector(".reveal .slides > section.hero");
     if (hero && Reveal.getCurrentSlide() === hero) {
       /* the film ends on this exact cover: keep it standing, no rebuild */
@@ -1725,7 +1742,7 @@ ul.qa li { break-inside: avoid; margin: 0 0 .45em; }
     if (demo.paused || demo.ended) {
       if (demo.ended) demo.currentTime = +(demo.dataset.start || 0);
       demo.muted = q.has("receiver");
-      demo.play().then(() => soundPlate(false)).catch(() => { demo.muted = true; demo.play().catch(() => {}); });
+      demo.play().then(() => soundPlate(false)).catch((err) => { if ((err && err.name === "AbortError") || !onDemo()) return; demo.muted = true; demo.play().catch(() => {}); if (!q.has("receiver")) armSound(demo, +(demo.dataset.start || 0)); });
     } else demo.pause();
   }
   if (demo) ["play", "playing", "pause", "ended"].forEach((t) => demo.addEventListener(t, demoLabel));
@@ -1741,7 +1758,8 @@ ul.qa li { break-inside: avoid; margin: 0 0 .45em; }
   }, true);
   /* P pressed in the speaker view: same as P in this window (intro film on the cover, demo on slide 04) */
   addEventListener("message", (e) => {
-    if (e.origin !== location.origin || typeof e.data !== "string" || e.data.indexOf("staffstay") < 0) return;
+    const okOrigin = e.origin === location.origin || (location.protocol === "file:" && e.origin === "null" && !!e.source && e.source.opener === window);
+    if (!okOrigin || typeof e.data !== "string" || e.data.indexOf("staffstay") < 0) return;
     let d; try { d = JSON.parse(e.data); } catch (err) { return; }
     if (!d || d.namespace !== "staffstay" || d.type !== "play" || q.has("receiver")) return;
     if (Reveal.getIndices().h === 0) { introOn() ? endIntro() : playIntro(); }
